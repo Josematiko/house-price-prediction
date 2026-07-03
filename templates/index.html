@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>House Price Prediction</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #1b2a4a;
+        --ink-soft: #55627e;
+        --parchment: #f6f2e8;
+        --paper: #ffffff;
+        --brass: #b8935b;
+        --brass-dark: #93713e;
+        --blueprint: #3e6b85;
+        --blueprint-soft: #e8eef1;
+        --line: #ded6c4;
+        --success: #3f7d58;
+        --success-bg: #eaf3ec;
+        --danger: #b0453a;
+        --danger-bg: #fbebe9;
+        --radius: 14px;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        background: var(--parchment);
+        color: var(--ink);
+        font-family: "Public Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+        line-height: 1.55;
+        background-image:
+          linear-gradient(var(--line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 44px 44px;
+        background-position: -1px -1px;
+        background-attachment: fixed;
+      }
+
+      a { color: inherit; }
+
+      h1, h2, h3, h4 {
+        font-family: "Fraunces", Georgia, serif;
+        color: var(--ink);
+        margin: 0;
+      }
+
+      .mono {
+        font-family: "IBM Plex Mono", monospace;
+        letter-spacing: 0.04em;
+      }
+
+      .container {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: 0 24px;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background: var(--ink);
+        color: #f3efe4;
+        padding: 72px 0 88px;
+        position: relative;
+        overflow: hidden;
+        border-bottom: 3px solid var(--brass);
+      }
+
+      .hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(rgba(243, 239, 228, 0.06) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(243, 239, 228, 0.06) 1px, transparent 1px);
+        background-size: 56px 56px;
+        pointer-events: none;
+      }
+
+      .hero-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 48px;
+        align-items: center;
+        position: relative;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.72rem;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--brass);
+        border: 1px solid rgba(184, 147, 91, 0.5);
+        padding: 6px 12px;
+        border-radius: 999px;
+        margin-bottom: 22px;
+      }
+
+      .eyebrow::before {
+        content: "";
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--brass);
+        display: inline-block;
+      }
+
+      .hero h1 {
+        color: #ffffff;
+        font-size: clamp(2.1rem, 4vw, 3rem);
+        font-weight: 600;
+        line-height: 1.12;
+        margin-bottom: 20px;
+      }
+
+      .hero h1 em {
+        font-style: italic;
+        color: #ffd75f;
+      }
+
+      .hero p.lead {
+        color: #cfc9b8;
+        font-size: 1.08rem;
+        max-width: 46ch;
+        margin-bottom: 30px;
+      }
+
+      .chip-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: rgba(243, 239, 228, 0.07);
+        border: 1px solid rgba(243, 239, 228, 0.16);
+        color: #efe9da;
+        padding: 8px 14px;
+        border-radius: 999px;
+        font-size: 0.85rem;
+      }
+
+      .chip i { color: var(--brass); }
+
+      /* Blueprint spec card in hero */
+      .spec-card {
+        background: rgba(246, 242, 232, 0.04);
+        border: 1px dashed rgba(184, 147, 91, 0.55);
+        border-radius: var(--radius);
+        padding: 30px 28px;
+        position: relative;
+      }
+
+      .spec-card::before,
+      .spec-card::after,
+      .spec-card .corner-br,
+      .spec-card .corner-bl {
+        content: "";
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        border-color: var(--brass);
+        border-style: solid;
+      }
+      .spec-card::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+      .spec-card::after { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+      .spec-card .corner-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+      .spec-card .corner-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+      .spec-card h2 {
+        color: #f3efe4;
+        font-size: 1.25rem;
+        margin-bottom: 6px;
+      }
+
+      .spec-card .sub {
+        color: #b9b2a0;
+        font-size: 0.92rem;
+        margin-bottom: 20px;
+      }
+
+      .spec-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 14px;
+      }
+
+      .spec-list li {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        color: #e5e0d2;
+        font-size: 0.94rem;
+      }
+
+      .spec-list i {
+        color: var(--brass);
+        margin-top: 3px;
+      }
+
+      /* ---------- Main layout ---------- */
+      main {
+        padding: 56px 0 80px;
+      }
+
+      .layout {
+        max-width: 860px;
+        margin: 0 auto;
+      }
+
+      .panel {
+        background: var(--paper);
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        box-shadow: 0 1px 2px rgba(27, 42, 74, 0.04);
+        position: relative;
+      }
+
+      .panel::before,
+      .panel::after {
+        content: "";
+        position: absolute;
+        width: 18px;
+        height: 18px;
+        border-color: var(--brass);
+        border-style: solid;
+        opacity: 0.9;
+      }
+      .panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; border-top-left-radius: 4px; }
+      .panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; border-bottom-right-radius: 4px; }
+
+      .panel-body { padding: 36px 38px; }
+
+      .panel-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+        margin-bottom: 28px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .panel-head h2 {
+        font-size: 1.4rem;
+        margin-bottom: 4px;
+      }
+
+      .panel-head p {
+        color: var(--ink-soft);
+        margin: 0;
+        font-size: 0.95rem;
+      }
+
+      .tag {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--blueprint);
+        background: var(--blueprint-soft);
+        border: 1px solid #cddbe1;
+        padding: 5px 10px;
+        border-radius: 6px;
+        white-space: nowrap;
+      }
+
+      /* Alerts */
+      .alert {
+        border-radius: 10px;
+        padding: 16px 18px;
+        margin-bottom: 26px;
+        display: flex;
+        gap: 12px;
+        align-items: flex-start;
+        font-size: 0.95rem;
+      }
+      .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #f0c9c3; }
+      .alert-danger i { margin-top: 2px; }
+
+      #result-banner {
+        scroll-margin-top: 32px;
+      }
+      #result-banner:focus-visible {
+        outline: 3px solid var(--blueprint);
+        outline-offset: 3px;
+      }
+
+      .alert-success {
+        background: var(--success-bg);
+        border: 1px solid #c7e0cf;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .alert-success .label {
+        font-family: "IBM Plex Mono", monospace;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        font-size: 0.72rem;
+        color: var(--success);
+      }
+      .alert-success .value {
+        font-family: "Fraunces", serif;
+        font-size: 2.1rem;
+        font-weight: 600;
+        color: var(--success);
+      }
+
+      /* Form sections */
+      .fieldset {
+        margin-bottom: 38px;
+      }
+      .fieldset:last-of-type { margin-bottom: 30px; }
+
+      .fieldset-head {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 18px;
+      }
+
+      .fieldset-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        background: var(--blueprint-soft);
+        color: var(--blueprint);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        flex-shrink: 0;
+      }
+
+      .fieldset-sheet {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.7rem;
+        letter-spacing: 0.1em;
+        color: var(--brass-dark);
+        text-transform: uppercase;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .fieldset-head h3 {
+        font-size: 1.02rem;
+        font-weight: 600;
+      }
+
+      .field-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+      }
+
+      .field { display: flex; flex-direction: column; gap: 6px; }
+      .field.span-2 { grid-column: span 2; }
+
+      label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .hint {
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 0.72rem;
+        color: var(--ink-soft);
+        margin-top: -2px;
+      }
+
+      input, select {
+        font-family: "Public Sans", sans-serif;
+        font-size: 0.95rem;
+        color: var(--ink);
+        background: var(--paper);
+        border: 1.5px solid var(--line);
+        border-radius: 9px;
+        padding: 11px 13px;
+        width: 100%;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      }
+
+      input::placeholder { color: #a9a297; }
+
+      input:hover, select:hover { border-color: #c7bda3; }
+
+      input:focus, select:focus {
+        outline: none;
+        border-color: var(--blueprint);
+        box-shadow: 0 0 0 3px rgba(62, 107, 133, 0.15);
+      }
+
+      select {
+        appearance: none;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1l5 5 5-5' stroke='%2355627e' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+        background-repeat: no-repeat;
+        background-position: right 14px center;
+        padding-right: 36px;
+      }
+
+      .submit-row {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 14px;
+        padding-top: 6px;
+        border-top: 1px solid var(--line);
+      }
+
+      .submit-note {
+        font-size: 0.82rem;
+        color: var(--ink-soft);
+        margin-right: auto;
+      }
+
+      button.btn-predict {
+        font-family: "Public Sans", sans-serif;
+        font-weight: 600;
+        font-size: 1rem;
+        color: #fff;
+        background: var(--ink);
+        border: none;
+        border-radius: 10px;
+        padding: 14px 34px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition: background 0.15s ease, transform 0.1s ease;
+      }
+
+      button.btn-predict:hover { background: #12203b; }
+      button.btn-predict:active { transform: translateY(1px); }
+      button.btn-predict i { color: var(--brass); }
+
+      button.btn-predict:focus-visible {
+        outline: 3px solid var(--blueprint);
+        outline-offset: 2px;
+      }
+
+      /* Footer */
+      footer {
+        background: var(--ink);
+        color: #cfc9b8;
+        padding: 26px 0;
+        border-top: 3px solid var(--brass);
+      }
+
+      footer .container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.88rem;
+      }
+
+      footer a {
+        text-decoration: none;
+        color: #cfc9b8;
+        margin-left: 20px;
+        transition: color 0.15s ease;
+      }
+      footer a:hover { color: var(--brass); }
+      footer a i { margin-right: 6px; }
+
+      /* Responsive */
+      @media (max-width: 992px) {
+        .hero-grid { grid-template-columns: 1fr; }
+      }
+
+      @media (max-width: 640px) {
+        .panel-body { padding: 26px 22px; }
+        .field-grid { grid-template-columns: 1fr; }
+        .field.span-2 { grid-column: span 1; }
+        .panel-head { flex-direction: column; }
+        .submit-row { flex-direction: column; align-items: stretch; }
+        .submit-note { margin-right: 0; text-align: center; }
+        button.btn-predict { justify-content: center; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Instant Property Valuation</span>
+          <h1>Get House Price Estimates Instantly</h1>
+          <p class="lead">Enter a property's specs and get a clear, reliable price estimate &mdash; consistent every time you use it.</p>
+          <div class="chip-row">
+            <span class="chip"><i class="bi bi-graph-up-arrow"></i>Real-time prediction</span>
+            <span class="chip"><i class="bi bi-phone"></i>Mobile friendly</span>
+          </div>
+        </div>
+
+        <div class="spec-card">
+          <span class="corner-bl"></span><span class="corner-br"></span>
+          <h2><i class="bi bi-calculator-fill" style="color:var(--brass)"></i> Predict in seconds</h2>
+          <p class="sub">Fill in the property details below to generate an estimate.</p>
+          <ul class="spec-list">
+            <li><i class="bi bi-house-fill"></i>Bedrooms, bathrooms, and lot size</li>
+            <li><i class="bi bi-geo-alt-fill"></i>Location and zip code</li>
+            <li><i class="bi bi-clock-history"></i>House age and renovation history</li>
+          </ul>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="layout">
+        <div class="panel">
+          <div class="panel-body">
+            <div class="panel-head">
+              <div>
+                <h2>House Prediction Form</h2>
+                <p>Complete each section and submit to see a formatted price estimate.</p>
+              </div>
+              <span class="tag">4 sections</span>
+            </div>
+
+            {% if error_message %}
+            <div class="alert alert-danger" role="alert" id="result-banner" tabindex="-1">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <span>{{ error_message }}</span>
+            </div>
+            {% endif %}
+
+            {% if prediction %}
+            <div class="alert alert-success" role="alert" id="result-banner" tabindex="-1">
+              <span class="label">Predicted price</span>
+              <span class="value">{{ prediction }}</span>
+            </div>
+            {% endif %}
+
+            <form method="post" novalidate>
+              <fieldset class="fieldset">
+                <div class="fieldset-head">
+                  <div class="fieldset-icon"><i class="bi bi-card-checklist"></i></div>
+                  <div>
+                    <span class="fieldset-sheet">Sheet 01</span>
+                    <h3>Basic Information</h3>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="bedrooms">Bedrooms</label>
+                    <input type="number" id="bedrooms" name="bedrooms" min="0" step="1" placeholder="e.g. 3" autocomplete="off" value="{{ form_data.bedrooms or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="bathrooms">Bathrooms</label>
+                    <input type="number" id="bathrooms" name="bathrooms" min="0" step="0.25" placeholder="e.g. 2.5" autocomplete="off" value="{{ form_data.bathrooms or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="floors">Floors</label>
+                    <select id="floors" name="floors" required>
+                      <option value="" disabled {% if not form_data.floors %}selected{% endif %}>Select floors</option>
+                      {% for option in [1, 1.5, 2, 2.5, 3, 3.5] %}
+                      <option value="{{ option }}" {% if form_data.floors == option|string %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="grade">Grade</label>
+                    <select id="grade" name="grade" required>
+                      <option value="" disabled {% if not form_data.grade %}selected{% endif %}>Select grade</option>
+                      {% for option in range(1, 14) %}
+                      <option value="{{ option }}" {% if form_data.grade == option|string %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                    <span class="hint">1 = Basic · 13 = Luxury home</span>
+                  </div>
+                  <div class="field span-2">
+                    <label for="condition">Condition</label>
+                    <select id="condition" name="condition" required>
+                      <option value="" disabled {% if not form_data.condition %}selected{% endif %}>Select condition</option>
+                      {% for option in [1, 2, 3, 4, 5] %}
+                      <option value="{{ option }}" {% if form_data.condition == option|string %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                    <span class="hint">1 = Poor · 5 = Excellent</span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <div class="fieldset-head">
+                  <div class="fieldset-icon"><i class="bi bi-arrows-angle-expand"></i></div>
+                  <div>
+                    <span class="fieldset-sheet">Sheet 02</span>
+                    <h3>House Size</h3>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="sqft_living">Sqft Living</label>
+                    <input type="number" id="sqft_living" name="sqft_living" min="0" step="1" placeholder="e.g. 1800 sq ft" autocomplete="off" value="{{ form_data.sqft_living or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="sqft_lot">Sqft Lot</label>
+                    <input type="number" id="sqft_lot" name="sqft_lot" min="0" step="1" placeholder="e.g. 5000 sq ft" autocomplete="off" value="{{ form_data.sqft_lot or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="sqft_above">Sqft Above</label>
+                    <input type="number" id="sqft_above" name="sqft_above" min="0" step="1" placeholder="e.g. 1400" autocomplete="off" value="{{ form_data.sqft_above or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="sqft_basement">Sqft Basement</label>
+                    <input type="number" id="sqft_basement" name="sqft_basement" min="0" step="1" placeholder="e.g. 400" autocomplete="off" value="{{ form_data.sqft_basement or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="sqft_living15">Sqft Living15</label>
+                    <input type="number" id="sqft_living15" name="sqft_living15" min="0" step="1" placeholder="e.g. 1700" autocomplete="off" value="{{ form_data.sqft_living15 or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="sqft_lot15">Sqft Lot15</label>
+                    <input type="number" id="sqft_lot15" name="sqft_lot15" min="0" step="1" placeholder="e.g. 4000" autocomplete="off" value="{{ form_data.sqft_lot15 or '' }}" required>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <div class="fieldset-head">
+                  <div class="fieldset-icon"><i class="bi bi-geo-alt"></i></div>
+                  <div>
+                    <span class="fieldset-sheet">Sheet 03</span>
+                    <h3>Location</h3>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="lat">Latitude</label>
+                    <input type="number" id="lat" name="lat" step="0.000001" placeholder="e.g. 47.6205" autocomplete="off" value="{{ form_data.lat or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="long">Longitude</label>
+                    <input type="number" id="long" name="long" step="0.000001" placeholder="e.g. -122.3493" autocomplete="off" value="{{ form_data.long or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="zipcode">Zipcode</label>
+                    <input type="text" id="zipcode" name="zipcode" inputmode="numeric" pattern="[0-9]*" placeholder="e.g. 98103" autocomplete="off" value="{{ form_data.zipcode or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="waterfront">Waterfront</label>
+                    <select id="waterfront" name="waterfront" required>
+                      <option value="" disabled {% if not form_data.waterfront %}selected{% endif %}>Select waterfront</option>
+                      <option value="0" {% if form_data.waterfront == '0' %}selected{% endif %}>No</option>
+                      <option value="1" {% if form_data.waterfront == '1' %}selected{% endif %}>Yes</option>
+                    </select>
+                  </div>
+                  <div class="field span-2">
+                    <label for="view">View</label>
+                    <select id="view" name="view" required>
+                      <option value="" disabled {% if not form_data.view %}selected{% endif %}>Select view</option>
+                      {% for option in [0, 1, 2, 3, 4] %}
+                      <option value="{{ option }}" {% if form_data.view == option|string %}selected{% endif %}>{{ option }}</option>
+                      {% endfor %}
+                    </select>
+                    <span class="hint">0 = None · 4 = Excellent</span>
+                  </div>
+                </div>
+              </fieldset>
+
+              <fieldset class="fieldset">
+                <div class="fieldset-head">
+                  <div class="fieldset-icon"><i class="bi bi-clock-history"></i></div>
+                  <div>
+                    <span class="fieldset-sheet">Sheet 04</span>
+                    <h3>House History</h3>
+                  </div>
+                </div>
+                <div class="field-grid">
+                  <div class="field">
+                    <label for="house_age">House Age</label>
+                    <input type="number" id="house_age" name="house_age" min="0" step="1" placeholder="e.g. 20" autocomplete="off" value="{{ form_data.house_age or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="renovated">Renovated</label>
+                    <select id="renovated" name="renovated" required>
+                      <option value="" disabled {% if not form_data.renovated %}selected{% endif %}>Select renovation status</option>
+                      <option value="0" {% if form_data.renovated == '0' %}selected{% endif %}>No</option>
+                      <option value="1" {% if form_data.renovated == '1' %}selected{% endif %}>Yes</option>
+                    </select>
+                  </div>
+                  <div class="field">
+                    <label for="sale_year">Sale Year</label>
+                    <input type="number" id="sale_year" name="sale_year" min="1900" max="2100" step="1" placeholder="e.g. 2024" autocomplete="off" value="{{ form_data.sale_year or '' }}" required>
+                  </div>
+                  <div class="field">
+                    <label for="sale_month">Sale Month</label>
+                    <input type="number" id="sale_month" name="sale_month" min="1" max="12" step="1" placeholder="e.g. 1" autocomplete="off" value="{{ form_data.sale_month or '' }}" required>
+                  </div>
+                  <div class="field span-2">
+                    <label for="has_basement">Has Basement</label>
+                    <select id="has_basement" name="has_basement" required>
+                      <option value="" disabled {% if not form_data.has_basement %}selected{% endif %}>Select basement status</option>
+                      <option value="0" {% if form_data.has_basement == '0' %}selected{% endif %}>No</option>
+                      <option value="1" {% if form_data.has_basement == '1' %}selected{% endif %}>Yes</option>
+                    </select>
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="submit-row">
+                <span class="submit-note">All fields are required for an accurate estimate.</span>
+                <button type="submit" class="btn-predict">Predict Price <i class="bi bi-arrow-right"></i></button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer>
+      <div class="container">
+        <p>&copy; 2026 House Price Prediction</p>
+        <div>
+          <a href="#"><i class="bi bi-envelope-fill"></i>Contact</a>
+        </div>
+      </div>
+    </footer>
+    <script>
+      (function () {
+        var banner = document.getElementById("result-banner");
+        if (banner) {
+          banner.scrollIntoView({ behavior: "smooth", block: "center" });
+          banner.focus({ preventScroll: true });
+        }
+      })();
+    </script>
+  </body>
+</html>
